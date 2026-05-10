@@ -1,0 +1,6 @@
+{
+  "name": "@lexisai/config",
+  "version": "0.1.0",
+  "private": true,
+  "files": ["eslint-preset.js", "tsconfig.base.json", "prettier.config.js"]
+}
