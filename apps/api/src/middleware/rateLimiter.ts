@@ -1,20 +1,20 @@
 import type { Request, Response, NextFunction } from 'express';
 import { RateLimiterRedis } from 'rate-limiter-flexible';
-import { bullRedis } from '../lib/redis';
+import { redis } from '../lib/redis';
 
 const rateLimiter = new RateLimiterRedis({
-  storeClient: bullRedis,
+  storeClient: redis,
   keyPrefix: 'rl',
-  points: 60,      // requests
-  duration: 60,    // per 60 seconds
+  points: 60,
+  duration: 60,
   blockDuration: 60,
 });
 
 const strictLimiter = new RateLimiterRedis({
-  storeClient: bullRedis,
+  storeClient: redis,
   keyPrefix: 'rl_strict',
-  points: 10,     // 10 AI requests
-  duration: 60,   // per minute
+  points: 10,
+  duration: 60,
   blockDuration: 120,
 });
 
@@ -47,7 +47,7 @@ export async function strictRateLimiter(
   } catch {
     res.status(429).json({
       success: false,
-      error: { code: 'AI_RATE_LIMITED', message: 'AI request limit reached. Please wait a moment.' },
+      error: { code: 'AI_RATE_LIMITED', message: 'AI request limit reached. Please wait.' },
     });
   }
 }

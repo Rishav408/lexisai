@@ -22,7 +22,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${lora.variable}`}>
-      <body className="min-h-screen bg-background font-sans antialiased">
+      <body
+        className="min-h-screen antialiased"
+        style={{ backgroundColor: '#F5F4F0', fontFamily: 'var(--font-inter), system-ui, sans-serif' }}
+      >
         {children}
       </body>
     </html>

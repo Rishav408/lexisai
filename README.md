@@ -36,49 +36,89 @@ LexisAI is built as a robust monorepo using **Turborepo**, ensuring modularity a
 ### Prerequisites
 
 *   [Node.js](https://nodejs.org/) (v20+)
-*   [pnpm](https://pnpm.io/) (v9+)
-*   [Docker Desktop](https://www.docker.com/products/docker-desktop/) (for local DB & Redis)
+*   [pnpm](https://pnpm.io/) (v9+) — install with `npm install -g pnpm`
+*   [Docker Desktop](https://www.docker.com/products/docker-desktop/) (only needed for full-stack mode)
 
-### Local Setup
+---
 
-1.  **Clone the repository**
-    ```bash
-    git clone https://github.com/Rishav408/lexisai.git
-    cd lexisai
-    ```
+### Option A — Frontend Only (no Docker needed)
 
-2.  **Install dependencies**
-    ```bash
-    pnpm install
-    ```
+Perfect for UI development. All pages are browsable with mock data.
 
-3.  **Environment Variables**
-    Copy the example `.env` file and fill in your details (especially `OPENAI_API_KEY` for AI features).
-    ```bash
-    cp .env.example .env
-    ```
+```bash
+# 1. Clone & install
+git clone https://github.com/Rishav408/lexisai.git
+cd lexisai
+pnpm install
 
-4.  **Start Local Infrastructure (Postgres & Redis)**
-    ```bash
-    pnpm docker:up
-    ```
+# 2. Copy env file (no keys needed for UI-only mode)
+cp .env.example .env
 
-5.  **Initialize Database**
-    Generate Prisma client and run migrations.
-    ```bash
-    cd packages/db
-    npx prisma generate
-    npx prisma migrate dev --name init
-    cd ../..
-    ```
+# 3. Start ONLY the Next.js frontend
+pnpm dev:web
+```
 
-6.  **Run the Development Server**
-    Start all workspaces (Frontend, API, Worker) simultaneously.
-    ```bash
-    pnpm dev
-    ```
+| URL | Page |
+|-----|------|
+| http://localhost:3000 | Marketing homepage |
+| http://localhost:3000/app/dashboard | App dashboard |
+| http://localhost:3000/login | Login page |
+| http://localhost:3000/app/assistant | AI Assistant |
+| http://localhost:3000/app/vault | Document Vault |
 
-Navigate to `http://localhost:3000` to view the application.
+> **Note:** AI features won't work without the API, but all UI pages render correctly.
+
+---
+
+### Option B — Full Stack (requires Docker Desktop)
+
+```bash
+# 1. Clone & install
+git clone https://github.com/Rishav408/lexisai.git
+cd lexisai
+pnpm install
+
+# 2. Copy and configure environment variables
+cp .env.example .env
+# Required: OPENAI_API_KEY, NEXTAUTH_SECRET
+
+# 3. Generate a NEXTAUTH_SECRET
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+# Paste the output as NEXTAUTH_SECRET in your .env file
+
+# 4. Start Postgres + Redis via Docker
+pnpm docker:up
+# Wait ~10 seconds for containers to be healthy
+
+# 5. Generate Prisma client + run migrations
+cd packages/db
+npx prisma generate
+npx prisma migrate dev --name init
+cd ../..
+
+# 6. Start everything (web + api + worker)
+pnpm dev
+```
+
+| Service | URL |
+|---------|-----|
+| Web (Next.js) | http://localhost:3000 |
+| API (Express) | http://localhost:4000 |
+| API Health | http://localhost:4000/health |
+
+---
+
+### Useful Commands
+
+```bash
+pnpm dev:web          # Start only the frontend
+pnpm dev:api          # Start only API + Worker
+pnpm db:studio        # Open Prisma Studio (DB GUI) at localhost:5555
+pnpm docker:down      # Stop Docker containers
+pnpm format           # Format all code with Prettier
+pnpm lint             # Lint all workspaces
+pnpm build            # Production build
+```
 
 ## 📁 Repository Structure
 
@@ -100,6 +140,10 @@ lexisai/
 ## 🔒 Security
 
 Security is paramount in legal tech. LexisAI employs strict tenant isolation at the service layer, ensuring data from one firm never crosses over to another. It uses `pgvector` for secure, localized semantic search instead of relying on external vector databases.
+
+## 📄 License
+
+Private — All rights reserved.
 
 ---
 *Built with precision for the legal industry.*

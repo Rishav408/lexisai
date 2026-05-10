@@ -4,6 +4,8 @@
   "version": "0.1.0",
   "scripts": {
     "dev": "turbo dev",
+    "dev:web": "turbo dev --filter=@lexisai/web",
+    "dev:api": "turbo dev --filter=@lexisai/api --filter=@lexisai/worker",
     "build": "turbo build",
     "lint": "turbo lint",
     "test": "turbo test",

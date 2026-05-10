@@ -22,40 +22,58 @@ export async function retrieveContext(
   const queryVector = await embed(query);
   const vectorStr = vectorToString(queryVector);
 
-  // Raw query needed for pgvector operations
-  const chunks = await prisma.$queryRaw<
-    Array<{
-      id: string;
-      content: string;
-      chunkIndex: number;
-      documentId: string;
-      documentName: string;
-      vaultId: string;
-      distance: number;
-    }>
-  >`
-    SELECT
-      c.id,
-      c.content,
-      c."chunkIndex",
-      c."documentId",
-      d.name AS "documentName",
-      d."vaultId",
-      (c.embedding <-> ${vectorStr}::vector) AS distance
-    FROM "Chunk" c
-    JOIN "Document" d ON d.id = c."documentId"
-    WHERE d."firmId" = ${firmId}
-      AND d.status = 'READY'
-      ${vaultId ? prisma.$raw`AND d."vaultId" = ${vaultId}` : prisma.$raw``}
-    ORDER BY c.embedding <-> ${vectorStr}::vector
-    LIMIT ${TOP_K}
-  `;
+  let chunks: Array<{
+    id: string;
+    content: string;
+    chunkIndex: number;
+    documentId: string;
+    documentName: string;
+    vaultId: string;
+    distance: number;
+  }>;
+
+  if (vaultId) {
+    chunks = await prisma.$queryRaw`
+      SELECT
+        c.id,
+        c.content,
+        c."chunkIndex",
+        c."documentId",
+        d.name AS "documentName",
+        d."vaultId",
+        (c.embedding <-> ${vectorStr}::vector) AS distance
+      FROM "Chunk" c
+      JOIN "Document" d ON d.id = c."documentId"
+      WHERE d."firmId" = ${firmId}
+        AND d.status = 'READY'
+        AND d."vaultId" = ${vaultId}
+      ORDER BY c.embedding <-> ${vectorStr}::vector
+      LIMIT ${TOP_K}
+    `;
+  } else {
+    chunks = await prisma.$queryRaw`
+      SELECT
+        c.id,
+        c.content,
+        c."chunkIndex",
+        c."documentId",
+        d.name AS "documentName",
+        d."vaultId",
+        (c.embedding <-> ${vectorStr}::vector) AS distance
+      FROM "Chunk" c
+      JOIN "Document" d ON d.id = c."documentId"
+      WHERE d."firmId" = ${firmId}
+        AND d.status = 'READY'
+      ORDER BY c.embedding <-> ${vectorStr}::vector
+      LIMIT ${TOP_K}
+    `;
+  }
 
   const citations: Citation[] = chunks.map((chunk) => ({
     id: chunk.id,
     documentName: chunk.documentName,
     chunkContent: chunk.content.substring(0, 300),
-    score: 1 - chunk.distance, // convert distance to similarity
+    score: 1 - chunk.distance,
     documentId: chunk.documentId,
     vaultId: chunk.vaultId,
   }));

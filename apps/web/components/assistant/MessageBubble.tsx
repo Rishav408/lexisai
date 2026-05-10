@@ -1,6 +1,8 @@
 'use client';
 
 import { Copy, Share2, Pencil } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
 interface MessageBubbleProps {
   message: {
@@ -41,19 +43,36 @@ export function MessageBubble({ message }: MessageBubbleProps) {
     );
   }
 
-  // Assistant message
   return (
-    <div className="text-[14px] leading-relaxed text-[#1A1A18]">
-      {/* Render content with inline citation chips */}
-      {renderContentWithCitations(message.content)}
+    <div className="prose prose-sm max-w-none text-[#1A1A18]
+      prose-headings:font-semibold prose-headings:text-[#1A1A18]
+      prose-p:text-[14px] prose-p:leading-relaxed prose-p:text-[#1A1A18]
+      prose-strong:text-[#1A1A18] prose-strong:font-semibold
+      prose-code:rounded prose-code:bg-[#F0EFE9] prose-code:px-1 prose-code:text-[12px]
+      prose-table:border prose-table:border-[#E8E7E3]
+      prose-th:bg-[#F5F4F0] prose-th:p-2 prose-th:text-left prose-th:text-[12px] prose-th:font-medium
+      prose-td:border prose-td:border-[#E8E7E3] prose-td:p-2 prose-td:text-[13px]
+      prose-li:text-[14px]">
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        components={{
+          p: ({ children }) => (
+            <p className="mb-3">
+              {typeof children === 'string'
+                ? renderCitationChips(children)
+                : children}
+            </p>
+          ),
+        }}
+      >
+        {message.content}
+      </ReactMarkdown>
     </div>
   );
 }
 
-function renderContentWithCitations(content: string): React.ReactNode {
-  // Replace [N] patterns with citation chips
-  const parts = content.split(/(\[\d+\])/g);
-
+function renderCitationChips(text: string): React.ReactNode {
+  const parts = text.split(/(\[\d+\])/g);
   return parts.map((part, i) => {
     const match = part.match(/^\[(\d+)\]$/);
     if (match) {
@@ -66,12 +85,6 @@ function renderContentWithCitations(content: string): React.ReactNode {
         </span>
       );
     }
-    // Handle newlines
-    return part.split('\n').map((line, j) => (
-      <span key={`${i}-${j}`}>
-        {j > 0 && <br />}
-        {line}
-      </span>
-    ));
+    return <span key={i}>{part}</span>;
   });
 }

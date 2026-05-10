@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { prisma } from '@lexisai/db';
 import { authenticate } from '../middleware/authenticate';
 import { tenantResolver } from '../middleware/tenantResolver';
-import { s3Client, S3_BUCKET } from '../lib/s3.ts';
+import { s3Client, S3_BUCKET } from '../lib/s3';
 import { PutObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { ingestDocumentQueue } from '../lib/queue';
